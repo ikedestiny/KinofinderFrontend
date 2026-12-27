@@ -1,235 +1,198 @@
 import { useState } from "react";
-import Navbar from "../components/Navbar";
-import "../Style/Preferences.css";
-
-export default function Preferences() {
-  const [movieGenres, setMovieGenres] = useState([]);
-  const [tvGenres, setTvGenres] = useState([]);
-  const [languages, setLanguages] = useState([]);
-  const [actor, setActor] = useState("");
-  const [year, setYear] = useState("");
-  const [rating, setRating] = useState(5);
-  const [sortBy, setSortBy] = useState("popularity.desc");
-  const [saving, setSaving] = useState(false);
-
-
-  // Accordion states
-  const [showMovies, setShowMovies] = useState(false);
-  const [showTv, setShowTv] = useState(false);
-
-  const movieGenreOptions = [
-    { id: 28, name: "Action" }, { id: 12, name: "Adventure" },
-    { id: 16, name: "Animation" }, { id: 35, name: "Comedy" },
-    { id: 80, name: "Crime" }, { id: 99, name: "Documentary" },
-    { id: 18, name: "Drama" }, { id: 10751, name: "Family" },
-    { id: 14, name: "Fantasy" }, { id: 36, name: "History" },
-    { id: 27, name: "Horror" }, { id: 10402, name: "Music" },
-    { id: 9648, name: "Mystery" }, { id: 10749, name: "Romance" },
-    { id: 878, name: "Science Fiction" }, { id: 10770, name: "TV Movie" },
-    { id: 53, name: "Thriller" }, { id: 10752, name: "War" },
-    { id: 37, name: "Western" },
-  ];
-
-  const tvGenreOptions = [
-    { id: 10759, name: "Action & Adventure" }, { id: 16, name: "Animation" },
-    { id: 35, name: "Comedy" }, { id: 80, name: "Crime" },
-    { id: 99, name: "Documentary" }, { id: 18, name: "Drama" },
-    { id: 10751, name: "Family" }, { id: 10762, name: "Kids" },
-    { id: 9648, name: "Mystery" }, { id: 10763, name: "News" },
-    { id: 10764, name: "Reality" }, { id: 10765, name: "Sci-Fi & Fantasy" },
-    { id: 10766, name: "Soap" }, { id: 10767, name: "Talk" },
-    { id: 10768, name: "War & Politics" }, { id: 37, name: "Western" },
-  ];
-
-  const languageOptions = [
-    { code: "en", name: "English" },
-    { code: "fr", name: "French" },
-    { code: "hi", name: "Hindi" },
-    { code: "es", name: "Spanish" },
-    { code: "ja", name: "Japanese" },
-  ];
-
-  const toggleMovieGenre = (id) => {
-    setMovieGenres((prev) =>
-      prev.includes(id) ? prev.filter((g) => g !== id) : [...prev, id]
-    );
-  };
-
-  const toggleTvGenre = (id) => {
-    setTvGenres((prev) =>
-      prev.includes(id) ? prev.filter((g) => g !== id) : [...prev, id]
-    );
-  };
-
-  const toggleLanguage = (code) => {
-    setLanguages((prev) =>
-      prev.includes(code) ? prev.filter((l) => l !== code) : [...prev, code]
-    );
-  };
-
-    const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-
-    let actorId = "";
-    if (actor.trim() !== "") {
-      try {
-        const res = await fetch(
-          `https://api.themoviedb.org/3/search/person?api_key=YOUR_TMDB_API_KEY&query=${encodeURIComponent(actor)}`
-        );
-        const data = await res.json();
-        if (data.results && data.results.length > 0) {
-          actorId = data.results[0].id; // take the first match
-        } else {
-          alert("⚠️ No actor found with that name. Saving without actor filter.");
-        }
-      } catch (err) {
-        console.error("Error fetching actor:", err);
-        alert("⚠️ Failed to fetch actor ID. Saving without actor filter.");
-      }
-    }
-
-    const preferences = {
-      movieGenres,
-      tvGenres,
-      languages,
-      actorId,  // ✅ save ID, not raw text
-      year,
-      rating,
-      sortBy,
-    };
-
-    localStorage.setItem("Kinofinder_preferences", JSON.stringify(preferences));
-
-    alert("Preferences saved! They will now be used for recommendations.");
-    setSaving(false);
-  };
-
-
-  return (
-    <div className="homepage">
-      <Navbar />
-      <div className="preferences-container">
-        <h1 className="page-title">🎬 Set Your Movie & TV Preferences</h1>
-
-        <form onSubmit={handleSubmit} className="preferences-form">
-
-          {/* Collapsible Movie Genres */}
-          <div className="form-section">
+import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { movieIds, tvIds, genres, get, defaults } from "../services/catalog";
+import { Status } from "../components/UI";
+export default function Preferences({ app }) {
+  const [p, set] = useState(app.user.prefs),
+    [term, search] = useState("");
+  const nav = useNavigate();
+  const change = (patch) => set({ ...p, ...patch });
+  const people = useQuery({
+    queryKey: ["people", term],
+    enabled: !!term,
+    queryFn: () => get("search/person", { query: term }),
+  });
+  const regions = useQuery({
+    queryKey: ["regions"],
+    queryFn: () => get("watch/providers/regions"),
+  });
+  const providers = useQuery({
+    queryKey: ["providers", p.region],
+    queryFn: () => get("watch/providers/movie", { watch_region: p.region }),
+  });
+  function chips(field, items) {
+    return (
+      <div className="chips">
+        {items.map(([i, name]) => {
+          const selected = p[field].includes(i);
+          return (
             <button
               type="button"
-              className="accordion-btn"
-              onClick={() => setShowMovies(!showMovies)}
+              key={i}
+              aria-pressed={selected}
+              onClick={() =>
+                change({
+                  [field]: selected
+                    ? p[field].filter((x) => x !== i)
+                    : [...p[field], i],
+                })
+              }
             >
-              {showMovies ? "▼" : "▶"} Movie Genres
+              {name}
             </button>
-            {showMovies && (
-              <div className="checkbox-grid">
-                {movieGenreOptions.map((g) => (
-                  <label key={g.id}>
-                    <input
-                      type="checkbox"
-                      checked={movieGenres.includes(g.id)}
-                      onChange={() => toggleMovieGenre(g.id)}
-                    />
-                    {g.name}
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Collapsible TV Genres */}
-          <div className="form-section">
-            <button
-              type="button"
-              className="accordion-btn"
-              onClick={() => setShowTv(!showTv)}
-            >
-              {showTv ? "▼" : "▶"} TV Genres
-            </button>
-            {showTv && (
-              <div className="checkbox-grid">
-                {tvGenreOptions.map((g) => (
-                  <label key={g.id}>
-                    <input
-                      type="checkbox"
-                      checked={tvGenres.includes(g.id)}
-                      onChange={() => toggleTvGenre(g.id)}
-                    />
-                    {g.name}
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Languages */}
-          <div className="form-section">
-            <h2>Preferred Languages</h2>
-            <div className="checkbox-grid">
-              {languageOptions.map((l) => (
-                <label key={l.code}>
-                  <input
-                    type="checkbox"
-                    checked={languages.includes(l.code)}
-                    onChange={() => toggleLanguage(l.code)}
-                  />
-                  {l.name}
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Actor */}
-            <div>
-                <label>Favorite Actor:</label>
-                <input
-                type="text"
-                value={actor}
-                onChange={(e) => setActor(e.target.value)}
-                placeholder="Type actor name"
-                />
-            </div>
-          {/* Year + Rating + Sort */}
-          <div className="form-section">
-            <h2>Release Year</h2>
-            <input
-              type="number"
-              value={year}
-              onChange={(e) => setYear(e.target.value)}
-              placeholder="e.g. 2024"
-            />
-          </div>
-
-          <div className="form-section">
-            <h2>Minimum Rating</h2>
-            <input
-              type="range"
-              min="0"
-              max="10"
-              step="0.5"
-              value={rating}
-              onChange={(e) => setRating(e.target.value)}
-            />
-            <span>{rating}+</span>
-          </div>
-
-          <div className="form-section">
-            <h2>Sort By</h2>
-            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-              <option value="popularity.desc">Popularity</option>
-              <option value="vote_average.desc">Rating</option>
-              <option value="release_date.desc">Newest</option>
-              <option value="release_date.asc">Oldest</option>
-            </select>
-          </div>
-
-          <button type="submit" className="submit-btn" disabled={saving}>
-             {saving ? "Saving..." : "Save Preferences"}
-          </button>
-        </form>
+          );
+        })}
       </div>
-    </div>
+    );
+  }
+  function select(field, label, items) {
+    return (
+      <label>
+        {label}
+        <select
+          value={p[field]}
+          onChange={(e) =>
+            change({
+              [field]: e.target.value,
+              ...(field === "region" ? { services: [] } : {}),
+            })
+          }
+        >
+          {items.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
+  return (
+    <main className="form">
+      <h1>My preferences</h1>
+      {select("format", "Show", [
+        ["both", "Movies & TV"],
+        ["movie", "Movies"],
+        ["tv", "TV"],
+      ])}
+      {["movie", "tv"].map(
+        (t) =>
+          (p.format === "both" || p.format === t) && (
+            <section key={t}>
+              <h2>{t === "movie" ? "Movie" : "TV"} genres</h2>
+              {chips(
+                t + "Genres",
+                (t === "movie" ? movieIds : tvIds).map((i) => [i, genres[i]]),
+              )}
+            </section>
+          ),
+      )}
+      <h2>Original languages</h2>
+      {chips(
+        "languages",
+        Object.entries({
+          en: "English",
+          fr: "French",
+          hi: "Hindi",
+          es: "Spanish",
+          ja: "Japanese",
+          ko: "Korean",
+          ru: "Russian",
+          de: "German",
+          it: "Italian",
+          pt: "Portuguese",
+          zh: "Chinese",
+        }),
+      )}
+      <h2>Cast</h2>
+      {p.actorId && (
+        <button onClick={() => change({ actorId: "", actor: "" })}>
+          {p.actor || "Actor #" + p.actorId} ×
+        </button>
+      )}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          search(e.target.elements.actor.value.trim());
+        }}
+      >
+        <input name="actor" placeholder="Actor name" aria-label="Actor name" />
+        <button>Find actor</button>
+      </form>
+      {term && (
+        <>
+          <Status query={people} />
+          {people.data?.results.length === 0 && "No actors found"}
+          {people.data?.results.slice(0, 6).map((a) => (
+            <button
+              key={a.id}
+              onClick={() => {
+                change({ actorId: a.id, actor: a.name });
+                search("");
+              }}
+            >
+              {a.name} · {a.known_for?.[0]?.title || a.known_for_department}
+            </button>
+          ))}
+        </>
+      )}
+      <label>
+        Release year
+        <input
+          type="number"
+          placeholder="Any"
+          value={p.year}
+          onChange={(e) => change({ year: e.target.value })}
+        />
+      </label>
+      <label>
+        Minimum rating · {p.rating}
+        <input
+          type="range"
+          min="0"
+          max="10"
+          step=".5"
+          value={p.rating}
+          onChange={(e) => change({ rating: +e.target.value })}
+        />
+      </label>
+      {select(
+        "sortBy",
+        "Sort by",
+        Object.entries({
+          "popularity.desc": "Popularity",
+          "vote_average.desc": "Rating",
+          "release_date.desc": "Newest",
+          "release_date.asc": "Oldest",
+        }),
+      )}
+      <Status query={regions} />
+      {regions.data &&
+        select(
+          "region",
+          "Streaming country",
+          regions.data.results.map((r) => [r.iso_3166_1, r.english_name]),
+        )}
+      <details>
+        <summary>Streaming services ({p.services.length || "any"})</summary>
+        <Status query={providers} />
+        {providers.data &&
+          chips(
+            "services",
+            providers.data.results.map((r) => [r.provider_id, r.provider_name]),
+          )}
+      </details>
+      <button
+        className="primary"
+        onClick={() => {
+          app.update({ prefs: p });
+          nav("/");
+        }}
+      >
+        Save preferences
+      </button>{" "}
+      <button onClick={() => set(defaults)}>Reset</button>
+    </main>
   );
 }

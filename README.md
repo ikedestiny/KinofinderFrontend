@@ -1,94 +1,29 @@
+# KinoFinder
 
----
+React 19, Vite, TanStack Query and TMDb. Search movies, series and people, choose filters, save titles and compare Movie Night votes.
 
-# Kinofinder 🎬
+## Local development
 
-![React](https://img.shields.io/badge/React-17.0-blue?logo=react) ![TMDb](https://img.shields.io/badge/TMDb-API-orange) ![License](https://img.shields.io/badge/License-MIT-green)
+Use Node 24 and run `npm ci`. Copy .env.example to .env.local and set TMDB_KEY to a TMDb v3 API key. Run `npm run dev -- --host 127.0.0.1 --port 5183`. Vite serves the same /api/catalog handler as the Vercel function. Keep the key server-side. Rotate the key committed in earlier revisions before deploying.
 
-**Kinofinder** is a modern movie and TV show recommendation web app built with **React** and the **TMDb API**. Users can set personalized preferences—genres, languages, favorite actors, year, and rating—to get curated recommendations for both movies and TV shows.
+## Verification
 
-![alt text](image.png)
+Run `npm test`, `npm run lint` and `npm run build`. With the development server running on port 5183, `npm run test:browser` runs Playwright with installed Chrome against live data and writes desktop.png and mobile.png. The recovery test deliberately simulates HTTP 503 responses.
 
----
+## Hosting
 
-## 🌟 Features
+Deploy the repository including api/ on Vercel and set TMDB_KEY in the server environment. A static copy of dist alone lacks the catalog handler. Configure request limits for the public proxy before opening to broad traffic. Check deep links, search and provider results after deployment.
 
-* Select preferred **movie & TV genres**
-* Choose **languages** for recommendations
-* Set a **favorite actor** (TMDb search automatically converts to ID)
-* Filter by **release year** and **minimum rating**
-* Sort results by popularity, rating, or release date
-* **Movies and TV shows** displayed in a unified grid with type badges
-* Preferences are saved locally (`localStorage`) under **Kinofinder\_preferences**
+## Optional accounts
 
----
+Run profiles.sql once in a new Supabase project. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to the project URL and public browser key. Allow the site's /profile redirect in email authentication. Restart Vite or rebuild. Never put a privileged key in VITE variables. Verify with two accounts that each can access only its own snapshot.
 
-## 🛠 Tech Stack
+The Profile screen offers email sign-in and explicit cloud save and restore. Each operation replaces one snapshot. Local browser data survives sign-out. Use separate browser profiles on shared computers.
 
-* **Frontend:** React, CSS
-* **API:** TMDb (The Movie Database)
-* **State Management:** React Hooks (`useState`, `useEffect`)
-* **Storage:** `localStorage` (namespaced to avoid conflicts)
+## Discovery
 
----
+Genre choices match any selected genre. Each language is queried separately. Sorting applies to the combined first pages. TV cast with service or runtime filters is limited to the discovered page. Likes influence the featured pick through shared genres. Watched and passed titles disappear from discovery rails. Manage them in Profile.
 
-## 🚀 Setup
+Prompt search uses a browser LanguageModel when already available and otherwise parses keywords for genres, language and runtime. It displays the filters applied. Movie Night encodes film IDs and votes in the URL fragment. Anyone with the link can read the votes. The second player sees the matches. Localhost links work only on the same machine. Use a hosted URL for remote play.
 
-1. Clone the repository:
-
-```bash
-git clone https://github.com/yourusername/kinofinder.git
-cd kinofinder
-```
-
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-3. Add your TMDb API key:
-
-   * Replace `YOUR_TMDB_API_KEY` in `Preferences.jsx` and `Recommended.jsx`
-
-4. Start the development server:
-
-```bash
-npm run dev
-```
-
-Open `http://localhost:5173` in your browser.
-
----
-
-## 📌 Usage
-
-1. Go to the **Preferences** page.
-2. Select genres, languages, enter your favorite actor, set year, rating, and sort order.
-3. Click **Save Preferences**.
-4. Go to the **Recommended** page to see curated movies and TV shows.
-
----
-
-## 🖼 Screenshots
-
-**Preferences Page**
-![alt text](image-1.png)
-
-**Recommendations Page**
-![alt text](image-2.png)
-
----
-
-## ⚙️ Notes
-
-* Actor filtering requires **TMDb person ID**, automatically handled by the app.
-* If no results match all preferences, the app **loosens filters progressively** to ensure recommendations are shown.
-
----
-
-## 📄 License
-
-MIT License © 2025
-
----
+Catalog and images provided by TMDB. Streaming availability provided by JustWatch.
