@@ -1,0 +1,6 @@
+.env*
+desktop.png
+mobile.png
+tests/
+*.db*
+image*.png
