@@ -1,6 +1,4 @@
 {
-  "routes": [
-    { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/index.html" }
-  ]
+ "functions":{"api/semantic.js":{"maxDuration":60,"excludeFiles":"node_modules/onnxruntime-node/bin/napi-v3/{darwin/**,win32/**,linux/arm64/**,linux/x64/*cuda*,linux/x64/*tensorrt*}"}},
+ "rewrites":[{"source":"/(.*)","destination":"/index.html"}]
 }

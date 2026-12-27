@@ -17,3 +17,6 @@ dist-ssr
 *.sw?
 mobile.png
 desktop.png
+.vercel
+.env*
+!.env.example
