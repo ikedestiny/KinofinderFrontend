@@ -4,7 +4,7 @@ React 19, Vite, TanStack Query and TMDb. Search movies, series and people, choos
 
 ## Local development
 
-Use Node 24 and run `npm ci`. Copy .env.example to .env.local and set TMDB_KEY to a TMDb v3 API key. Run `npm run dev -- --host 127.0.0.1 --port 5183`. Vite serves the same /api/catalog handler as the Vercel function. Keep the key server-side. Rotate the key committed in earlier revisions before deploying.
+Use Node 24 and run `npm ci`. Copy .env.example to .env.local and set TMDB_KEY to a TMDb API read access token or v3 API key. Run `npm run dev -- --host 127.0.0.1 --port 5183`. Vite serves the same /api/catalog handler as the Vercel function. Keep the key server-side. Rotate the key committed in earlier revisions before deploying.
 
 ## Verification
 

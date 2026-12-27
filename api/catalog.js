@@ -30,10 +30,12 @@ export default async function catalog(req, res) {
   for (const name of [...q.keys()]) if (!fields.has(name)) q.delete(name);
   if (q.has("append_to_response"))
     q.set("append_to_response", "videos,credits,similar,watch/providers");
-  q.set("api_key", env.TMDB_KEY);
+  const bearer = env.TMDB_KEY.split(".").length === 3;
+  if (!bearer) q.set("api_key", env.TMDB_KEY);
   q.set("include_adult", "false");
   try {
     const r = await fetch("https://api.themoviedb.org/3/" + path + "?" + q, {
+      headers: bearer ? { Authorization: "Bearer " + env.TMDB_KEY } : {},
       signal: AbortSignal.timeout(9000),
     });
     res.statusCode = r.status;
@@ -46,3 +48,4 @@ export default async function catalog(req, res) {
     res.end("{}");
   }
 }
+
