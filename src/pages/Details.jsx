@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import { get, title, date, typed } from "../services/catalog";
-import { Actions, Grid, Status } from "../components/UI";
+import { Actions, Grid, Status, Watch } from "../components/UI";
 export default function Details({ app, type }) {
   const { id } = useParams();
   const query = useQuery({
@@ -61,6 +61,7 @@ export default function Details({ app, type }) {
             .map((c) => c.name)
             .join(", ")}
         </p>
+        <Watch m={card} />{" "}
         {trailer && (
           <a
             className="primary"

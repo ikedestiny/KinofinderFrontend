@@ -1,3 +1,38 @@
+.watch {
+  display: inline-flex;
+  align-items: center;
+  color: #fff;
+  background: #4b3483;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  margin: 6px 6px 6px 0;
+}
+.watch:hover {
+  background: #7241dc;
+}
+article .watch {
+  background: transparent;
+  color: #c4b5fd;
+  padding: 6px 0;
+  margin-bottom: 0;
+}
+article .actions {
+  margin-top: 0;
+}
+.account {
+  padding: 22px;
+  border: 1px solid #383350;
+  border-radius: 18px;
+  background: #11111e;
+}
+.account h2 {
+  margin-top: 0;
+}
+.invite {
+  width: 65%;
+}
 * {
   box-sizing: border-box;
 }

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Prompt from "../components/Prompt";
 import { Shuffle } from "lucide-react";
 import { get, discover, id, title, typed, genres } from "../services/catalog";
-import { Actions, Grid, Status } from "../components/UI";
+import { Actions, Grid, Status, Watch } from "../components/UI";
 const moods = {
   Funny: [35, 35],
   Emotional: [18, 18],
@@ -113,6 +113,7 @@ export default function Home({ app }) {
                   .join(" · ")}
           </b>
           <p>{m.overview}</p>
+          <Watch m={m} />{" "}
           <Link className="primary" to={"/" + m.media_type + "/" + m.id}>
             Where to watch →
           </Link>

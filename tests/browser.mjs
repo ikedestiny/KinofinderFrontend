@@ -43,19 +43,31 @@ try {
     .getByLabel("Describe a movie")
     .fill("Korean thriller under two hours");
   await click("Find movies");
-  await page.getByText(/120 min max/).waitFor();
+  await page
+    .getByText(/AI story matches.*120 min max/)
+    .waitFor({ timeout: 60000 });
   await page.getByLabel("Search type").selectOption("tv");
   await page.getByLabel("Search", { exact: true }).fill("Breaking Bad");
   await page.getByLabel("Submit search").click();
   await page.locator("article strong").first().waitFor();
   console.log("preferences, prompt, TV passed");
   await click("Movie Night");
-  for (let i = 0; i < 10; i++) await click("Watch →");
+  await click("Create room");
   const invite = await page.getByLabel("Invitation").inputValue();
-  await page.goto("/");
-  await page.goto(invite);
-  for (let i = 0; i < 10; i++) await click("Watch →");
-  await page.getByText("You both picked").waitFor();
+  const partner = await browser.newPage();
+  await partner.goto(invite);
+  await partner.getByText("Join room", { exact: true }).click();
+  for (let i = 0; i < 10; i++) {
+    await page.getByText("Pick →", { exact: true }).click();
+    await partner
+      .getByText(i === 0 ? "Pick →" : "← Pass", { exact: true })
+      .click();
+  }
+  for (const p of [page, partner]) {
+    await p.getByText("You both picked").waitFor();
+    await expect(p.locator("article")).toHaveCount(1);
+  }
+  await partner.close();
   expect(errors).toEqual([]);
   console.log("Movie Night passed");
   await page.setViewportSize({ width: 1440, height: 900 });

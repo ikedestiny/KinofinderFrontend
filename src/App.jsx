@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useProfile } from "./services/sync";
 import {
   BrowserRouter,
   Link,
@@ -16,18 +16,11 @@ import Details from "./pages/Details";
 import SearchResult from "./pages/SearchResult";
 import Preferences from "./pages/Preferences";
 import { Grid } from "./components/UI";
-import { defaults, genres } from "./services/catalog";
+import { genres } from "./services/catalog";
 import "./App.css";
 const client = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 300000 } },
 });
-function read(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) || {};
-  } catch {
-    return {};
-  }
-}
 function Header() {
   const nav = useNavigate();
   return (
@@ -111,32 +104,15 @@ function Profile({ app }) {
   );
 }
 export default function App() {
-  const [user, set] = useState(() => ({
-    prefs: { ...defaults, ...read("Kinofinder_preferences") },
-    list: read("kino-list"),
-  }));
-  const [error, warn] = useState(false);
-  function update(patch) {
-    const next = { ...user, ...patch };
-    set(next);
-    try {
-      localStorage.setItem(
-        "Kinofinder_preferences",
-        JSON.stringify(next.prefs),
-      );
-      localStorage.setItem("kino-list", JSON.stringify(next.list));
-      warn(false);
-    } catch {
-      warn(true);
-    }
-  }
-  const app = { user, update };
+  const app = useProfile();
+  const { user, error } = app;
+  if (!app.ready) return <main role="status">Opening KinoFinder…</main>;
   return (
     <QueryClientProvider client={client}>
       <BrowserRouter>
         <Header />
-        {error && <p role="alert">Storage full. Changes are temporary.</p>}
-        <Routes>
+        {error && <p role="alert">{error}</p>}
+        <Routes key={app.name || "guest"}>
           <Route path="/" element={<Home app={app} />} />
           <Route path="/night" element={<Night app={app} />} />
           <Route path="/profile" element={<Profile app={app} />} />

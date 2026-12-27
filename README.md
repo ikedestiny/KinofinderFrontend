@@ -14,16 +14,18 @@ Run `npm test`, `npm run lint` and `npm run build`. With the development server 
 
 Deploy the repository including api/ on Vercel and set TMDB_KEY in the server environment. A static copy of dist alone lacks the catalog handler. Configure request limits for the public proxy before opening to broad traffic. Check deep links, search and provider results after deployment.
 
-## Optional accounts
+## Accounts and Movie Night
 
-Run profiles.sql once in a new Supabase project. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to the project URL and public browser key. Allow the site's /profile redirect in email authentication. Restart Vite or rebuild. Never put a privileged key in VITE variables. Verify with two accounts that each can access only its own snapshot.
+This version uses a Node API with libSQL. By default the local server stores its database at ~/.kinofinder.db outside the site directory. Register a username and password from Profile. Guest lists remain browser-local and separate from account data. Signed-in edits save automatically. Other open clients check for changes every four seconds. Simultaneous changes to the same entry use the last save. No password recovery service is configured.
 
-The Profile screen offers email sign-in and explicit cloud save and restore. Each operation replaces one snapshot. Local browser data survives sign-out. Use separate browser profiles on shared computers.
+Movie Night needs no account. Create a room and share the invitation. A second browser joins explicitly. Each browser retains a private seat key. Only progress and mutual picks are returned to the other player. Polling runs every 1.5 seconds and access expires after 24 hours. Test localhost with a separate browser profile. Remote invitations require hosting.
+
+For Vercel, configure TURSO_DATABASE_URL and TURSO_AUTH_TOKEN for a private libSQL database. The API initializes tables and refuses ephemeral database storage on Vercel. Local test accounts are not migrated. Configure durable rate limits, HTTPS, backups and account recovery before a public launch. Test the deployed functions and cold start in staging. Run npm run test:accounts against a development database only. It creates a random test account. The Yandex tab test intercepts the external request.
 
 ## Discovery
 
-Genre choices match any selected genre. Each language is queried separately. Sorting applies to the combined first pages. TV cast with service or runtime filters is limited to the discovered page. Likes influence the featured pick through shared genres. Watched and passed titles disappear from discovery rails. Manage them in Profile.
+The semantic API runs quantized Xenova/all-MiniLM-L6-v2 through Transformers.js on the server. It fetches model files on first use and ranks candidate summaries by similarity. No paid inference API is needed. The first download needs internet. Verify native ONNX runtime packaging, memory, writable cache and request timeouts on your host. If inference is unavailable, filters and catalog ordering remain available. Prompts can include a reference such as “like Interstellar but under two hours”. Results are limited to candidate pages and are not guaranteed to satisfy every nuance.
 
-Prompt search uses a browser LanguageModel when already available and otherwise parses keywords for genres, language and runtime. It displays the filters applied. Movie Night encodes film IDs and votes in the URL fragment. Anyone with the link can read the votes. The second player sees the matches. Localhost links work only on the same machine. Use a hosted URL for remote play.
+Watch opens a Yandex search in a separate tab. Results are external and unverified. Provider listings remain under Where to watch.
 
 Catalog and images provided by TMDB. Streaming availability provided by JustWatch.

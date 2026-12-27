@@ -17,6 +17,27 @@ export function Status({ query }) {
       </div>
     );
 }
+export function Watch({ m }) {
+  const query = [
+    title(m),
+    date(m).slice(0, 4),
+    m.media_type === "tv" ? "TV series" : "movie",
+    "watch online free english",
+  ].join(" ");
+  return (
+    <a
+      className="watch"
+      href={
+        "https://yandex.com/search/?" + new URLSearchParams({ text: query })
+      }
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Search Yandex in a new tab"
+    >
+      Watch ↗
+    </a>
+  );
+}
 export function Actions({ m, user, update }) {
   const key = id(m),
     entry = user.list[key] || {};
@@ -76,6 +97,7 @@ export function Grid({ rows, app, rail = false }) {
               ★ {m.vote_average?.toFixed(1)}
             </small>
           </Link>
+          <Watch m={m} />
           <Actions m={m} {...app} />
         </article>
       ))}
